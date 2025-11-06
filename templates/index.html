@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Predicción de trestbps (Heart Disease)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- CSS externo -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+  <!-- HEADER con logo y título -->
+  <header class="encabezado tarjeta encabezado-grid">
+    <img src="{{ url_for('static', filename='img/Logo_IMSS_Bienestar_2025.png') }}"
+         alt="IMSS Bienestar" class="logo-encabezado">
+    <div class="titulo-encabezado">
+      <h1>Predicción de Presión en Reposo (trestbps)</h1>
+      <p>Introduce las características del paciente y obtén la predicción del modelo entrenado.</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Columna izquierda: FORMULARIO -->
+    <form action="/predecir" method="post" class="formulario tarjeta">
+      <div class="fila">
+        <div>
+          <label>Age (edad)</label>
+          <input type="number" step="1" name="age" value="50">
+        </div>
+        <div>
+          <label>Sex (sexo)</label>
+          <select name="sex">
+            <option value="0">0</option>
+            <option value="1" selected>1</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Cp (tipo de dolor torácico)</label>
+          <select name="cp">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+        <div>
+          <label>Chol (colesterol)</label>
+          <input type="number" step="1" name="chol" value="240">
+        </div>
+
+        <div>
+          <label>Fbs (Glucemia en ayuno &gt; 120 mg/dL)</label>
+          <select name="fbs">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+        <div>
+          <label>Restecg (Resultado del ECG en reposo)</label>
+          <select name="restecg">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </div>
+
+        <div>
+          <label>thalach (Frecuencia cardiaca máxima)</label>
+          <input type="number" step="1" name="thalach" value="150">
+        </div>
+        <div>
+          <label>Exang (Angina inducida por ejercicio)</label>
+          <select name="exang">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Oldpeak (Depresión del segmento ST)</label>
+          <input type="number" step="0.1" name="oldpeak" value="1.0">
+        </div>
+        <div>
+          <label>Slope (Pendiente del segmento ST al pico)</label>
+          <select name="slope">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </div>
+
+        <div>
+          <label>CA (Número de vasos coronarios mayores)</label>
+          <select name="ca">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+          </select>
+        </div>
+        <div>
+          <label>Thal (Resultado de la prueba de talio)</label>
+          <select name="thal">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="acciones">
+        <button type="submit">Predecir trestbps</button>
+      </div>
+
+      <div class="tarjeta resultado">
+        {% if error %}
+          <p class="error"><b>Error:</b> {{ error }}</p>
+        {% elif prediccion is not none %}
+          <h3>Predicción de trestbps: {{ prediccion }} mm Hg</h3>
+          <p>(aproximados según el modelo)</p>
+        {% else %}
+          <p>Ingresa datos y presiona <b>Predecir trestbps</b>.</p>
+        {% endif %}
+      </div>
+    </form>
+
+    <!-- Columna derecha: CATEGORÍAS -->
+    <aside class="leyenda tarjeta">
+      <h3>¿Qué significa cada categoría?</h3>
+      <p>Los códigos representan categorías clínicas del dataset.</p>
+
+      <table class="tabla-leyenda">
+        <tr><th>Variable</th><th>Código</th><th>Significado</th></tr>
+
+        <tr><td><b>Sex</b></td><td>0</td><td>Mujer</td></tr>
+        <tr><td></td><td>1</td><td>Hombre</td></tr>
+
+        <tr><td><b>CP</b></td><td>0</td><td>Angina típica</td></tr>
+        <tr><td></td><td>1</td><td>Angina atípica</td></tr>
+        <tr><td></td><td>2</td><td>Dolor no anginoso</td></tr>
+        <tr><td></td><td>3</td><td>Asintomático</td></tr>
+
+        <tr><td><b>FBS</b></td><td>0</td><td>No</td></tr>
+        <tr><td></td><td>1</td><td>Sí</td></tr>
+
+        <tr><td><b>Restecg</b></td><td>0</td><td>Normal</td></tr>
+        <tr><td></td><td>1</td><td>Anomalía ST-T</td></tr>
+        <tr><td></td><td>2</td><td>Hipertrofia ventricular</td></tr>
+
+        <tr><td><b>Exang</b></td><td>0</td><td>No</td></tr>
+        <tr><td></td><td>1</td><td>Sí</td></tr>
+
+        <tr><td><b>Slope</b></td><td>0</td><td>Ascendente</td></tr>
+        <tr><td></td><td>1</td><td>Plano</td></tr>
+        <tr><td></td><td>2</td><td>Descendente</td></tr>
+
+        <tr><td><b>CA</b></td><td>0–4</td><td>Número de vasos coronarios mayores</td></tr>
+
+        <tr><td><b>Thal</b></td><td>0</td><td>Normal</td></tr>
+        <tr><td></td><td>1</td><td>Defecto fijo</td></tr>
+        <tr><td></td><td>2</td><td>Defecto reversible</td></tr>
+        <tr><td></td><td>3</td><td>Otro (según versión del dataset)</td></tr>
+      </table>
+    </aside>
+  </div>
+</body>
+</html>
